@@ -1,0 +1,20 @@
+{
+  "name": "danish-tax-calculator",
+  "version": "1.0.0",
+  "description": "Danish net pay and income tax calculation for 2026 and 2027, tested against official rates",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./tax.mjs": "./tax.mjs",
+    "./marginal.mjs": "./marginal.mjs",
+    "./kommuner.mjs": "./kommuner.mjs"
+  },
+  "files": ["index.mjs", "tax.mjs", "marginal.mjs", "kommuner.mjs"],
+  "scripts": { "test": "node --test" },
+  "keywords": ["denmark", "tax", "skat", "net pay", "salary", "kommuneskat", "mellemskat", "topskat"],
+  "homepage": "https://guldgris.dk",
+  "repository": { "type": "git", "url": "git+https://github.com/Dvinge/danish-tax-calculator.git" },
+  "author": "Kasper Dvinge",
+  "license": "MIT"
+}
