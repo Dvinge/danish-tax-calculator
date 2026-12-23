@@ -1,6 +1,6 @@
 {
   "name": "danish-tax-calculator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Danish net pay and income tax calculation for 2026 and 2027, tested against official rates",
   "type": "module",
   "main": "./index.mjs",

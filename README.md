@@ -12,7 +12,7 @@ It is the calculation behind [guldgris.dk](https://guldgris.dk), a free Danish s
 ## Install
 
 ```sh
-npm install github:Dvinge/danish-tax-calculator#v1.0.0
+npm install github:Dvinge/danish-tax-calculator#v1.0.1
 ```
 
 Or copy `tax.mjs`, `marginal.mjs` and `kommuner.mjs` into your project.
@@ -58,7 +58,8 @@ Annual amounts, one employee, 18 or older, full time.
 3. AM-bidrag: 8 % of gross − pension − ATP. Personal income is that base minus AM-bidrag.
 4. Beskæftigelsesfradrag and jobfradrag are computed on the AM-bidrag base plus pension plus the total ATP
    (ligningsloven § 9 J and § 9 K).
-5. Bundskat: 12,01 % of personal income above the personfradrag.
+5. Bundskat: 12,01 % of personal income above the personfradrag, minus any personfradrag value that kommuneskat and
+   kirkeskat cannot use (personskatteloven § 9).
 6. Kommuneskat and kirkeskat: the kommune's rates on personal income minus both fradrag and the personfradrag.
 7. Skatteloft (personskatteloven § 19): when bundskat + mellemskat + kommuneskat would pass 44,57 %, the mellemskat
    rate is cut. Kirkeskat does not count. Topskat and toptopskat are not capped.

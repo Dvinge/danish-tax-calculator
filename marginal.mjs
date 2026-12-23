@@ -6,8 +6,7 @@ const FROM = 1000; // below this, part-year ATP makes the full-time line meaning
 
 // Why the rate is what it is on a step (Danish).
 const why = (r, R) =>
-  r.personalIncome <= r.personfradrag ? 'Kun AM-bidrag: du er under personfradraget'
-    : r.kommuneBase <= 0 ? 'AM-bidrag og bundskat; fradragene dækker kommuneskatten'
+  r.bundskat <= 0 ? 'Kun AM-bidrag: fradragene dækker indkomstskatten'
     : r.toptopskat > 0 ? 'Toptopskat kommer oveni'
     : r.topskat > 0 ? 'Topskat kommer oveni'
     : r.mellemskat > 0 ? 'Mellemskat kommer oveni'

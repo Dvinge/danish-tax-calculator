@@ -106,6 +106,24 @@ test('income below personfradrag pays only AM-bidrag', () => {
   assert.deepEqual([r.bundskat, r.kommuneskat, r.kirkeskat, r.highTax, r.am], [0, 0, 0, 0, 3840]);
 });
 
+// PSL § 9: personfradrag value that kommuneskat cannot use reduces bundskat. By hand, 2027, 25,07 %, no ATP:
+// credit 55.700 × 37,08 % = 20.653,56; tax before it 12,01 % × P + 25,07 % × (P − beskæftigelsesfradrag).
+test('unused personfradrag value reduces bundskat', () => {
+  const at = (grossAnnual) => calculateTax({ grossAnnual, kommunePct: 25.07, year: 2027, includeAtp: false });
+  const low = at(66800); // 20.652,67 before the credit
+  assert.equal(low.bundskat + low.kommuneskat, 0);
+  near(low.net, 61456, 'net 66.800');
+  const r = at(68400); // 21.147,35 − 20.653,56
+  near(r.bundskat + r.kommuneskat, 493.79, 'income tax 68.400');
+  near(r.net, 62434.21, 'net 68.400');
+  // Kirkeskat counts too, and the sum equals the § 9 formula across the whole range where the value is split.
+  for (const year of [2026, 2027]) for (const kirkePct of [0, 0.74]) for (let g = 40000; g <= 90000; g += 500) {
+    const x = calculateTax({ grossAnnual: g, kommunePct: 25.07, kirkePct, year }), R = RATES[year], l = (25.07 + kirkePct) / 100;
+    const want = Math.max(0, R.bundskat * x.personalIncome + l * (x.personalIncome - x.beskaeftigelsesfradrag) - R.personfradrag * (R.bundskat + l));
+    near(x.bundskat + x.kommuneskat + x.kirkeskat, want, `${year} ${g} kirke ${kirkePct}`);
+  }
+});
+
 test('annualize', () => {
   assert.equal(annualize(40000, 'm'), 480000);
   assert.equal(annualize(480000, 'y'), 480000);
@@ -178,12 +196,12 @@ test('marginalSteps: national average 2027, hand-checked', () => {
   const R = RATES[2027], k = KOMMUNE_AVG[2027].kommune; // 25,07 %
   const steps = marginalSteps({ kommunePct: k, year: 2027, maxMonthly: 260000 }); // toptopskat starts at ~222.400 kr./md
   // Hand check: 8 + 0,92 × (12,01 + 25,07) = 42,11; −12,75 % × 25,07 while beskæftigelsesfradrag grows = 38,92; −4,5 % × 25,07 jobfradrag = 37,79.
-  assert.deepEqual(steps.map((s) => s.rate), [8, 19.05, 38.92, 37.79, 38.92, 42.11, 49, 55.9, 60.5]);
+  assert.deepEqual(steps.map((s) => s.rate), [8, 38.92, 37.79, 38.92, 42.11, 49, 55.9, 60.5]);
   // Fradrag ceiling: 65.200 / 0,1275 = 511.373 kr. fradrag base = gross − 1.188 + 3.564 → 508.997 kr./år = 42.417 kr./md.
-  const ceiling = steps[5].from;
+  const ceiling = steps[4].from;
   assert.equal(ceiling, Math.ceil((R.beskaeftigelsesfradragMax / R.beskaeftigelsesfradragRate - (R.atpTotalMonthly - R.atpEmployeeMonthly) * 12) / 12));
-  assert.equal(steps[6].from, 59873); // mellemskat starts
-  assert.equal(stepAt(steps, 50000), steps[5]);
+  assert.equal(steps[5].from, 59873); // mellemskat starts
+  assert.equal(stepAt(steps, 50000), steps[4]);
   assert.equal(stepAt(steps, 0), steps[0]);
   for (const s of steps) assert.equal(typeof s.why, 'string');
   // Pension moves mellemskat up but not the fradrag ceiling (the fradrag base includes own pension).
@@ -197,7 +215,7 @@ test('marginalSteps: float noise at an exact half-hundredth does not split a ste
   for (const year of [2026, 2027]) { // Guldborgsund + kirke: 8 + 0,92 × 12,01 + 26,96 × (0,92 − 0,1275) = 40,415 %
     const s = marginalSteps({ kommunePct: 25.8, kirkePct: 1.16, year, maxMonthly: 260000 });
     assert.ok(s.length <= 12, `${year}: ${s.length} steps`);
-    assert.deepEqual([s[2].rate, s[4].rate], [40.42, 40.42], String(year)); // from ~6.000 kr./md and again after jobfradrag
+    assert.deepEqual([s[1].rate, s[3].rate], [40.42, 40.42], String(year)); // from ~6.000 kr./md and again after jobfradrag
   }
   // Every kommune and the average, with and without kirkeskat, both years.
   for (const year of [2026, 2027]) for (const [k, c] of [[KOMMUNE_AVG[year].kommune, KOMMUNE_AVG[year].kirke], ...KOMMUNER.map((x) => [x[`k${year}`], x[`c${year}`]])]) {

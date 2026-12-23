@@ -78,8 +78,11 @@ function compute({ grossAnnual, kommunePct, kirkePct = 0, pensionPct = 0, year =
 
   // 5–6.
   const personfradrag = R.personfradrag;
-  const bundskat = pos(personalIncome - personfradrag) * R.bundskat;
-  const kommuneBase = pos(personalIncome - beskaeftigelsesfradrag - jobfradrag - personfradrag);
+  const localIncome = personalIncome - beskaeftigelsesfradrag - jobfradrag;
+  const kommuneBase = pos(localIncome - personfradrag);
+  // PSL § 9: personfradrag value that kommune- and kirkeskat cannot use reduces bundskat.
+  const unusedLocal = pos(personfradrag - pos(localIncome)) * (k + kirke);
+  const bundskat = pos(pos(personalIncome - personfradrag) * R.bundskat - unusedLocal);
   const kommuneskat = kommuneBase * k;
   const kirkeskat = kommuneBase * kirke;
 
