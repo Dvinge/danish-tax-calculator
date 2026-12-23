@@ -12,7 +12,7 @@ It is the calculation behind [guldgris.dk](https://guldgris.dk), a free Danish s
 ## Install
 
 ```sh
-npm install github:Dvinge/danish-tax-calculator#v1.0.1
+npm install github:Dvinge/danish-tax-calculator#v1.0.2
 ```
 
 Or copy `tax.mjs`, `marginal.mjs` and `kommuner.mjs` into your project.
@@ -35,7 +35,7 @@ console.log(Math.round(r.net / 12)); // 26119 kr. a month
 ```
 
 `calculateTax` returns annual amounts: `gross`, `pension`, `atp`, `am`, `personalIncome`, `beskaeftigelsesfradrag`,
-`jobfradrag`, `personfradrag`, `bundskat`, `kommuneskat`, `kirkeskat`, `mellemskatRate`, `mellemskat`, `topskat`,
+`jobfradrag`, `pensionsfradrag`, `personfradrag`, `bundskat`, `kommuneskat`, `kirkeskat`, `mellemskatRate`, `mellemskat`, `topskat`,
 `toptopskat`, `totalTax`, `net`, `effectiveRate` (%), `marginalRate` (% tax on the next krone) and `raise1000Net`
 (what a 1.000 kr. monthly raise adds to monthly net pay).
 
@@ -60,7 +60,9 @@ Annual amounts, one employee, 18 or older, full time.
    (ligningsloven § 9 J and § 9 K).
 5. Bundskat: 12,01 % of personal income above the personfradrag, minus any personfradrag value that kommuneskat and
    kirkeskat cannot use (personskatteloven § 9).
-6. Kommuneskat and kirkeskat: the kommune's rates on personal income minus both fradrag and the personfradrag.
+6. Kommuneskat and kirkeskat: the kommune's rates on personal income minus both fradrag, the ekstra pensionsfradrag and
+   the personfradrag. The ekstra pensionsfradrag (ligningsloven § 9 L) is 12 % of your own pension contribution after
+   AM-bidrag, up to a yearly cap.
 7. Skatteloft (personskatteloven § 19): when bundskat + mellemskat + kommuneskat would pass 44,57 %, the mellemskat
    rate is cut. Kirkeskat does not count. Topskat and toptopskat are not capped.
 8. Mellemskat, topskat and toptopskat on personal income above their thresholds.
@@ -76,6 +78,7 @@ Annual amounts, one employee, 18 or older, full time.
 | Beskæftigelsesfradrag 12,75 %, max | 63.300 | 65.200 |
 | Jobfradrag 4,5 % over | 235.200 | 242.100 |
 | Jobfradrag max | 3.100 | 3.200 |
+| Ekstra pensionsfradrag 12 % of contributions, up to | 87.800 | 90.300 |
 | Mellemskat 7,5 % over | 641.200 | 659.900 |
 | Topskat 7,5 % over | 777.900 | 800.500 |
 | Toptopskat 5 % over | 2.592.700 | 2.668.200 |
@@ -89,7 +92,9 @@ The 2027 ATP amount is the 2026 amount until the 2027 rate is published. The tax
 
 Befordringsfradrag, interest (rentefradrag and the 8 % nedslag), capital income, fringe benefits, transfer of unused
 personfradrag between spouses, the under-18 personfradrag, rules for pensioners and seniors, the extra fradrag for
-single parents, union and a-kasse fees, part-time ATP rates, and private pension outside the employer. The result is
+single parents, union and a-kasse fees, part-time ATP rates, and private pension outside the employer. The ekstra
+pensionsfradrag leaves out ATP, the employer's contribution and the 32 % rate that applies in the last 15 years before
+folkepension age. A contribution to an aldersopsparing gives no deduction, so leave it out of the pension %. The result is
 a calculation, not tax advice: your forskudsopgørelse at skat.dk is the authority.
 
 Furesø and Ringkøbing-Skjern have parishes with their own kirkeskat. The data has one kirkeskat rate per kommune.
@@ -99,7 +104,7 @@ Furesø and Ringkøbing-Skjern have parishes with their own kirkeskat. The data 
 | Data | Source | Checked | Reuse terms |
 |---|---|---|---|
 | Personskatteloven rates and thresholds | [svmn.dk: personskatteloven](https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/personskatteloven) | 2026-12-13 | None stated on the site. The amounts are set by law, and Danish law texts are not subject to copyright (ophavsretsloven § 9). |
-| Beskæftigelsesfradrag, jobfradrag | [svmn.dk: ligningsloven](https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven) | 2026-12-13 | As above. |
+| Beskæftigelsesfradrag, jobfradrag, ekstra pensionsfradrag | [svmn.dk: ligningsloven](https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/ligningsloven) | 2026-12-13 | As above. |
 | AM-bidrag | [svmn.dk: arbejdsmarkedsbidragsloven](https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/arbejdsmarkedsbidragsloven) | 2026-12-13 | As above. |
 | ATP | [virk.dk: ATP-satser](https://virk.dk/vejledning/atp/atp-arbejdsgiver/atp-satser/) | 2026-12-13 | None stated on the page. |
 | Kommuneskat and kirkeskat, 98 kommuner and the national average, 2026 and 2027 | Danmarks Statistik, table [PSKAT](https://www.statistikbanken.dk/PSKAT) (raw rows in `data/pskat.csv`) | fetched 2026-12-13 | Free to use, commercially and non-commercially, with the source named; Danmarks Statistik states this matches CC BY 4.0 ([kildeangivelse](https://www.dst.dk/da/Statistik/brug-statistikken/kildeangivelse)). |

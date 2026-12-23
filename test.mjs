@@ -15,16 +15,16 @@ const CASES = [
   [25000, 2027, 24.52, 0.74, 0, 23905, 38553, 2712, 26327, 43631, 1317, 0, 7.5, 0, 0, 16969, 17018],
   [40000, 2027, 24.52, 0.74, 0, 38305, 61503, 3200, 46215, 78490, 2369, 0, 7.5, 0, 0, 26119, 26170],
   [40000, 2027, 24.52, 0, 0, 38305, 61503, 3200, 46215, 78490, 0, 0, 7.5, 0, 0, 26317, 26368],
-  [40000, 2027, 24.52, 0.74, 5, 36385, 61503, 3200, 43564, 73076, 2205, 0, 7.5, 0, 0, 24965, 25016],
+  [40000, 2027, 24.52, 0.74, 5, 36385, 61503, 3200, 43564, 72426, 2186, 0, 7.5, 0, 0, 25021, 25072],
   [65000, 2027, 24.52, 0.74, 0, 62305, 65200, 3200, 79363, 145258, 4384, 4246, 7.5, 0, 0, 40271, 40322],
   [65000, 2027, 26.3, 1.3, 0, 62305, 65200, 3200, 79363, 155803, 7701, 3544, 6.26, 0, 0, 39175, 39224],
   [90000, 2027, 26.3, 1.3, 0, 86305, 65200, 3200, 112511, 228391, 11289, 20821, 6.26, 14401, 0, 50425, 50467],
-  [90000, 2027, 23.39, 0.8, 5, 81985, 65200, 3200, 106544, 191500, 6550, 21220, 7.5, 10675, 0, 50528, 50573],
+  [90000, 2027, 23.39, 0.8, 5, 81985, 65200, 3200, 106544, 190106, 6502, 21220, 7.5, 10675, 0, 50648, 50693],
   [250000, 2027, 24.04, 0, 0, 239905, 65200, 3200, 324655, 633408, 0, 157426, 7.5, 146881, 4535, 124334, 124374],
   [40000, 2026, 24.52, 0.74, 0, 38305, 61503, 3100, 46407, 78906, 2381, 0, 7.5, 0, 0, 26068, 26118],
   [65000, 2026, 26.3, 1.3, 0, 62305, 63300, 3100, 79555, 156750, 7748, 4714, 6.26, 0, 0, 38978, 39028],
   [25000, 2026, 23.39, 0, 0, 23905, 38553, 3023, 26519, 41922, 0, 0, 7.5, 0, 0, 17205, 17256],
-  [90000, 2026, 24.52, 0.74, 5, 81985, 63300, 3100, 106736, 201635, 6085, 22622, 7.5, 12370, 0, 49448, 49492],
+  [90000, 2026, 24.52, 0.74, 5, 81985, 63300, 3100, 106736, 200173, 6041, 22622, 7.5, 12370, 0, 49574, 49617],
   [20000, 2027, 26.3, 1.3, 0, 19105, 30903, 12, 19697, 35003, 1730, 0, 6.26, 0, 0, 13606, 13654],
 ];
 
@@ -57,6 +57,20 @@ test('case 2 by hand: fradrag base is AM base + total ATP', () => {
   assert.equal(Math.round(r.kommuneBase), 320104);
 });
 
+// LL § 9 L: 12 % of the own contribution after AM-bidrag, on at most 87.800 (2026) / 90.300 (2027).
+test('ekstra pensionsfradrag lowers kommune- and kirkeskat only', () => {
+  const r = calculateTax({ grossAnnual: 480000, kommunePct: 24.52, kirkePct: 0.74, pensionPct: 5, year: 2027 });
+  near(r.pensionsfradrag, 2649.6, '24.000 × 0,92 × 12 %');
+  near(r.net, 299582.63 + 669.29, 'net with 2.649,60 × 25,26 % less tax');
+  assert.equal(Math.round(r.net / 12), 25021);
+
+  const capped = calculateTax({ grossAnnual: 1200000, kommunePct: 25.07, pensionPct: 15, year: 2027 });
+  near(capped.pensionsfradrag, 10836, '12 % of 90.300'); // skat.dk: at most 10.836 kr. in 2027
+  near(capped.pensionsfradrag * 0.2507, 2716.59, 'tax saved');
+  near(calculateTax({ grossAnnual: 1200000, kommunePct: 25.07, pensionPct: 15, year: 2026 }).pensionsfradrag, 10536, '12 % of 87.800');
+  assert.equal(calculateTax({ grossAnnual: 480000, kommunePct: 24.52, year: 2027 }).pensionsfradrag, 0);
+});
+
 test('zero and negative income give zeros, no NaN', () => {
   for (const grossAnnual of [0, -5, NaN]) {
     const r = calculateTax({ grossAnnual, kommunePct: 24.52, kirkePct: 0.74 });
@@ -73,7 +87,7 @@ test('every year has sources and a check date', () => {
 });
 
 test('EXCLUDED_RULES lists what is not modelled', () => {
-  assert.equal(EXCLUDED_RULES.length, 11);
+  assert.equal(EXCLUDED_RULES.length, 13);
   assert.ok(EXCLUDED_RULES.includes('befordringsfradrag'));
 });
 

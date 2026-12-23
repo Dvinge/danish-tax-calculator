@@ -13,6 +13,7 @@ const common = {
   bundskat: 0.1201, // S1, PSL § 6
   beskaeftigelsesfradragRate: 0.1275, // S2, LL § 9 J
   jobfradragRate: 0.045, // S2, LL § 9 K
+  pensionsfradragRate: 0.12, // S2, LL § 9 L; 32 % in the last 15 years before folkepension age is not modelled (checked 2026-12-24)
   mellemskatRate: 0.075, // S1, PSL § 7
   topskatRate: 0.075, // S1, PSL § 7 a
   toptopskatRate: 0.05, // S1, PSL § 8
@@ -21,20 +22,19 @@ const common = {
   atpTotalMonthly: 297, // S4, employee + employer
   sources: SOURCES,
   checked: CHECKED,
-  enactedNote: 'Skatteaftalen af 12. nov. 2026 (mellemskat 673.900 kr. i 2027) bruges ikke, før den er vedtaget.',
 };
 
 export const RATES = {
   2026: {
     ...common, year: 2026,
     personfradrag: 54100, beskaeftigelsesfradragMax: 63300,
-    jobfradragLimit: 235200, jobfradragMax: 3100,
+    jobfradragLimit: 235200, jobfradragMax: 3100, pensionsfradragBaseMax: 87800,
     mellemskatLimit: 641200, topskatLimit: 777900, toptopskatLimit: 2592700,
   },
   2027: {
     ...common, year: 2027,
     personfradrag: 55700, beskaeftigelsesfradragMax: 65200,
-    jobfradragLimit: 242100, jobfradragMax: 3200,
+    jobfradragLimit: 242100, jobfradragMax: 3200, pensionsfradragBaseMax: 90300,
     mellemskatLimit: 659900, topskatLimit: 800500, toptopskatLimit: 2668200,
   },
 };
@@ -52,6 +52,8 @@ export const EXCLUDED_RULES = [
   'fagforening og a-kasse',
   'ATP for deltid',
   'privat pension uden om arbejdsgiveren',
+  'ekstra pensionsfradrag af ATP og arbejdsgiverens bidrag',
+  'ekstra pensionsfradrag på 32 % tæt på folkepensionsalderen',
 ];
 
 const pos = (n) => Math.max(0, n);
@@ -75,10 +77,12 @@ function compute({ grossAnnual, kommunePct, kirkePct = 0, pensionPct = 0, year =
   const fradragBase = amBase + pension + atpTotal;
   const beskaeftigelsesfradrag = Math.min(fradragBase * R.beskaeftigelsesfradragRate, R.beskaeftigelsesfradragMax);
   const jobfradrag = Math.min(pos(fradragBase - R.jobfradragLimit) * R.jobfradragRate, R.jobfradragMax);
+  // LL § 9 L: own contribution after AM-bidrag.
+  const pensionsfradrag = Math.min(pension * (1 - R.am), R.pensionsfradragBaseMax) * R.pensionsfradragRate;
 
   // 5–6.
   const personfradrag = R.personfradrag;
-  const localIncome = personalIncome - beskaeftigelsesfradrag - jobfradrag;
+  const localIncome = personalIncome - beskaeftigelsesfradrag - jobfradrag - pensionsfradrag;
   const kommuneBase = pos(localIncome - personfradrag);
   // PSL § 9: personfradrag value that kommune- and kirkeskat cannot use reduces bundskat.
   const unusedLocal = pos(personfradrag - pos(localIncome)) * (k + kirke);
@@ -97,7 +101,7 @@ function compute({ grossAnnual, kommunePct, kirkePct = 0, pensionPct = 0, year =
   const totalTax = am + bundskat + kommuneskat + kirkeskat + highTax;
   const net = gross - pension - atp - totalTax;
   return {
-    year, gross, pension, atp, amBase, am, personalIncome, fradragBase, beskaeftigelsesfradrag, jobfradrag,
+    year, gross, pension, atp, amBase, am, personalIncome, fradragBase, beskaeftigelsesfradrag, jobfradrag, pensionsfradrag,
     personfradrag, kommuneBase, bundskat, kommuneskat, kirkeskat, mellemskatRate, mellemskat, topskat, toptopskat,
     highTax, totalTax, net, effectiveRate: gross > 0 ? (100 * totalTax) / gross : 0,
   };
