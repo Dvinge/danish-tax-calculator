@@ -52,13 +52,12 @@ export const EXCLUDED_RULES = [
   'fagforening og a-kasse',
   'ATP for deltid',
   'privat pension uden om arbejdsgiveren',
-  'ekstra pensionsfradrag af ATP og arbejdsgiverens bidrag',
   'ekstra pensionsfradrag på 32 % tæt på folkepensionsalderen',
 ];
 
 const pos = (n) => Math.max(0, n);
 
-function compute({ grossAnnual, kommunePct, kirkePct = 0, pensionPct = 0, year = 2027, includeAtp = true }) {
+function compute({ grossAnnual, kommunePct, kirkePct = 0, pensionPct = 0, employerPensionPct = 0, year = 2027, includeAtp = true }) {
   const R = RATES[year];
   if (!R) throw new Error(`no rates for ${year}`);
   const gross = pos(Number(grossAnnual) || 0);
@@ -67,18 +66,20 @@ function compute({ grossAnnual, kommunePct, kirkePct = 0, pensionPct = 0, year =
 
   // 1–3. ATP only on a positive wage; it can never exceed what is left after pension.
   const pension = gross * pct;
+  // The employer's contribution comes on top of gross: it only raises the fradrag, never lowers net.
+  const employerPension = gross * Math.min(100, pos(Number(employerPensionPct) || 0)) / 100;
   const atp = includeAtp && gross > 0 ? Math.min(R.atpEmployeeMonthly * 12, gross - pension) : 0;
   const atpTotal = atp ? R.atpTotalMonthly * 12 : 0;
   const amBase = gross - pension - atp;
   const am = amBase * R.am;
   const personalIncome = amBase - am;
 
-  // 4. Fradrag base includes employer-routed pension and the total ATP (LL § 9 J, stk. 1).
-  const fradragBase = amBase + pension + atpTotal;
+  // 4. Fradrag base includes own and employer's pension and the total ATP (LL § 9 J, stk. 1).
+  const fradragBase = amBase + pension + employerPension + atpTotal;
   const beskaeftigelsesfradrag = Math.min(fradragBase * R.beskaeftigelsesfradragRate, R.beskaeftigelsesfradragMax);
   const jobfradrag = Math.min(pos(fradragBase - R.jobfradragLimit) * R.jobfradragRate, R.jobfradragMax);
-  // LL § 9 L: own contribution after AM-bidrag.
-  const pensionsfradrag = Math.min(pension * (1 - R.am), R.pensionsfradragBaseMax) * R.pensionsfradragRate;
+  // LL § 9 L: own contribution, employer's contribution and total ATP, after AM-bidrag.
+  const pensionsfradrag = Math.min((pension + employerPension + atpTotal) * (1 - R.am), R.pensionsfradragBaseMax) * R.pensionsfradragRate;
 
   // 5–6.
   const personfradrag = R.personfradrag;

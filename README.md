@@ -12,7 +12,7 @@ It is the calculation behind [guldgris.dk](https://guldgris.dk), a free Danish s
 ## Install
 
 ```sh
-npm install github:Dvinge/danish-tax-calculator#v1.0.2
+npm install github:Dvinge/danish-tax-calculator#v1.1.0
 ```
 
 Or copy `tax.mjs`, `marginal.mjs` and `kommuner.mjs` into your project.
@@ -28,10 +28,11 @@ const r = calculateTax({
   kommunePct: kommune,
   kirkePct: kirke,  // 0 if you are not in the church
   pensionPct: 0,    // your own pension share through the employer, % of gross
+  employerPensionPct: 0, // the employer's own contribution, % of gross; leave out if unknown
   year: 2027,
   includeAtp: true, // full-time ATP
 });
-console.log(Math.round(r.net / 12)); // 26119 kr. a month
+console.log(Math.round(r.net / 12)); // 26128 kr. a month
 ```
 
 `calculateTax` returns annual amounts: `gross`, `pension`, `atp`, `am`, `personalIncome`, `beskaeftigelsesfradrag`,
@@ -54,15 +55,16 @@ Other exports:
 Annual amounts, one employee, 18 or older, full time.
 
 1. ATP: 99 kr. a month from the employee, 297 kr. in total with the employer's share (when ATP is on).
-2. Pension: gross × pension %, the employee's own contribution paid through the employer.
+2. Pension: gross × pension %, the employee's own contribution paid through the employer. The employer's
+   contribution (`employerPensionPct`) comes on top of gross and never reduces net pay.
 3. AM-bidrag: 8 % of gross − pension − ATP. Personal income is that base minus AM-bidrag.
-4. Beskæftigelsesfradrag and jobfradrag are computed on the AM-bidrag base plus pension plus the total ATP
-   (ligningsloven § 9 J and § 9 K).
+4. Beskæftigelsesfradrag and jobfradrag are computed on the AM-bidrag base plus own and employer's pension plus the
+   total ATP (ligningsloven § 9 J and § 9 K).
 5. Bundskat: 12,01 % of personal income above the personfradrag, minus any personfradrag value that kommuneskat and
    kirkeskat cannot use (personskatteloven § 9).
 6. Kommuneskat and kirkeskat: the kommune's rates on personal income minus both fradrag, the ekstra pensionsfradrag and
-   the personfradrag. The ekstra pensionsfradrag (ligningsloven § 9 L) is 12 % of your own pension contribution after
-   AM-bidrag, up to a yearly cap.
+   the personfradrag. The ekstra pensionsfradrag (ligningsloven § 9 L) is 12 % of your own contribution, the employer's
+   contribution and the total ATP after AM-bidrag, up to one shared yearly cap.
 7. Skatteloft (personskatteloven § 19): when bundskat + mellemskat + kommuneskat would pass 44,57 %, the mellemskat
    rate is cut. Kirkeskat does not count. Topskat and toptopskat are not capped.
 8. Mellemskat, topskat and toptopskat on personal income above their thresholds.
@@ -93,8 +95,8 @@ The 2027 ATP amount is the 2026 amount until the 2027 rate is published. The tax
 Befordringsfradrag, interest (rentefradrag and the 8 % nedslag), capital income, fringe benefits, transfer of unused
 personfradrag between spouses, the under-18 personfradrag, rules for pensioners and seniors, the extra fradrag for
 single parents, union and a-kasse fees, part-time ATP rates, and private pension outside the employer. The ekstra
-pensionsfradrag leaves out ATP, the employer's contribution and the 32 % rate that applies in the last 15 years before
-folkepension age. A contribution to an aldersopsparing gives no deduction, so leave it out of the pension %. The result is
+pensionsfradrag leaves out the 32 % rate that applies in the last 15 years before folkepension age, and the yearly cap
+on ratepension. A contribution to an aldersopsparing gives no deduction, so leave it out of the pension %. The result is
 a calculation, not tax advice: your forskudsopgørelse at skat.dk is the authority.
 
 Furesø and Ringkøbing-Skjern have parishes with their own kirkeskat. The data has one kirkeskat rate per kommune.

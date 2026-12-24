@@ -12,20 +12,20 @@ const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 // [kr./md, year, kommune %, kirke %, pension %, AM, beskæftigelsesfradrag, jobfradrag, bundskat, kommuneskat,
 //  kirkeskat, mellemskat, mellemskat rate %, topskat, toptopskat, net kr./md, net kr./md without ATP]
 const CASES = [
-  [25000, 2027, 24.52, 0.74, 0, 23905, 38553, 2712, 26327, 43631, 1317, 0, 7.5, 0, 0, 16969, 17018],
-  [40000, 2027, 24.52, 0.74, 0, 38305, 61503, 3200, 46215, 78490, 2369, 0, 7.5, 0, 0, 26119, 26170],
-  [40000, 2027, 24.52, 0, 0, 38305, 61503, 3200, 46215, 78490, 0, 0, 7.5, 0, 0, 26317, 26368],
-  [40000, 2027, 24.52, 0.74, 5, 36385, 61503, 3200, 43564, 72426, 2186, 0, 7.5, 0, 0, 25021, 25072],
-  [65000, 2027, 24.52, 0.74, 0, 62305, 65200, 3200, 79363, 145258, 4384, 4246, 7.5, 0, 0, 40271, 40322],
-  [65000, 2027, 26.3, 1.3, 0, 62305, 65200, 3200, 79363, 155803, 7701, 3544, 6.26, 0, 0, 39175, 39224],
-  [90000, 2027, 26.3, 1.3, 0, 86305, 65200, 3200, 112511, 228391, 11289, 20821, 6.26, 14401, 0, 50425, 50467],
-  [90000, 2027, 23.39, 0.8, 5, 81985, 65200, 3200, 106544, 190106, 6502, 21220, 7.5, 10675, 0, 50648, 50693],
-  [250000, 2027, 24.04, 0, 0, 239905, 65200, 3200, 324655, 633408, 0, 157426, 7.5, 146881, 4535, 124334, 124374],
-  [40000, 2026, 24.52, 0.74, 0, 38305, 61503, 3100, 46407, 78906, 2381, 0, 7.5, 0, 0, 26068, 26118],
-  [65000, 2026, 26.3, 1.3, 0, 62305, 63300, 3100, 79555, 156750, 7748, 4714, 6.26, 0, 0, 38978, 39028],
-  [25000, 2026, 23.39, 0, 0, 23905, 38553, 3023, 26519, 41922, 0, 0, 7.5, 0, 0, 17205, 17256],
-  [90000, 2026, 24.52, 0.74, 5, 81985, 63300, 3100, 106736, 200173, 6041, 22622, 7.5, 12370, 0, 49574, 49617],
-  [20000, 2027, 26.3, 1.3, 0, 19105, 30903, 12, 19697, 35003, 1730, 0, 6.26, 0, 0, 13606, 13654],
+  [25000, 2027, 24.52, 0.74, 0, 23905, 38553, 2712, 26327, 43535, 1314, 0, 7.5, 0, 0, 16978, 17018],
+  [40000, 2027, 24.52, 0.74, 0, 38305, 61503, 3200, 46215, 78393, 2366, 0, 7.5, 0, 0, 26128, 26170],
+  [40000, 2027, 24.52, 0, 0, 38305, 61503, 3200, 46215, 78393, 0, 0, 7.5, 0, 0, 26325, 26368],
+  [40000, 2027, 24.52, 0.74, 5, 36385, 61503, 3200, 43564, 72329, 2183, 0, 7.5, 0, 0, 25029, 25072],
+  [65000, 2027, 24.52, 0.74, 0, 62305, 65200, 3200, 79363, 145162, 4381, 4246, 7.5, 0, 0, 40280, 40322],
+  [65000, 2027, 26.3, 1.3, 0, 62305, 65200, 3200, 79363, 155700, 7696, 3544, 6.26, 0, 0, 39184, 39224],
+  [90000, 2027, 26.3, 1.3, 0, 86305, 65200, 3200, 112511, 228288, 11284, 20821, 6.26, 14401, 0, 50434, 50467],
+  [90000, 2027, 23.39, 0.8, 5, 81985, 65200, 3200, 106544, 190014, 6499, 21220, 7.5, 10675, 0, 50656, 50693],
+  [250000, 2027, 24.04, 0, 0, 239905, 65200, 3200, 324655, 633313, 0, 157426, 7.5, 146881, 4535, 124341, 124374],
+  [40000, 2026, 24.52, 0.74, 0, 38305, 61503, 3100, 46407, 78810, 2378, 0, 7.5, 0, 0, 26076, 26118],
+  [65000, 2026, 26.3, 1.3, 0, 62305, 63300, 3100, 79555, 156646, 7743, 4714, 6.26, 0, 0, 38987, 39028],
+  [25000, 2026, 23.39, 0, 0, 23905, 38553, 3023, 26519, 41830, 0, 0, 7.5, 0, 0, 17213, 17256],
+  [90000, 2026, 24.52, 0.74, 5, 81985, 63300, 3100, 106736, 200076, 6038, 22622, 7.5, 12370, 0, 49582, 49617],
+  [20000, 2027, 26.3, 1.3, 0, 19105, 30903, 12, 19697, 34900, 1725, 0, 6.26, 0, 0, 13615, 13654],
 ];
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.01, `${msg}: ${a} vs ${b}`);
@@ -54,21 +54,33 @@ test('case 2 by hand: fradrag base is AM base + total ATP', () => {
   const r = calculateTax({ grossAnnual: 480000, kommunePct: 24.52, kirkePct: 0.74, year: 2027 });
   assert.equal(r.amBase, 478812);
   assert.equal(r.fradragBase, 478812 + 3564);
-  assert.equal(Math.round(r.kommuneBase), 320104);
+  assert.equal(Math.round(r.kommuneBase), 319711);
 });
 
-// LL § 9 L: 12 % of the own contribution after AM-bidrag, on at most 87.800 (2026) / 90.300 (2027).
-test('ekstra pensionsfradrag lowers kommune- and kirkeskat only', () => {
-  const r = calculateTax({ grossAnnual: 480000, kommunePct: 24.52, kirkePct: 0.74, pensionPct: 5, year: 2027 });
-  near(r.pensionsfradrag, 2649.6, '24.000 × 0,92 × 12 %');
-  near(r.net, 299582.63 + 669.29, 'net with 2.649,60 × 25,26 % less tax');
-  assert.equal(Math.round(r.net / 12), 25021);
+// LL § 9 L: 12 % of own contribution, employer's contribution and total ATP after AM-bidrag, on at most 87.800 (2026) / 90.300 (2027).
+test('ekstra pensionsfradrag: own, employer and ATP share one cap', () => {
+  for (const [md, pensionPct, employerPensionPct, base, bf, pf, net] of [
+    [40000, 0, 0, 482376, 61502.94, 393.4656, 313532.81], // 3.564 × 0,92 × 12 %
+    [40000, 0, 10, 530376, 65200, 5692.6656, 315805.26], // + 48.000 × 0,92 × 12 %, and beskæftigelsesfradrag reaches its max
+    [40000, 5, 10, 530376, 65200, 8342.2656, 302623.77],
+    [90000, 5, 10, 1190376, 65200, 10836, 600315.75], // (54.000 + 108.000 + 3.564) × 0,92 is over 90.300
+  ]) {
+    const r = calculateTax({ grossAnnual: md * 12, kommunePct: 24.52, kirkePct: 0.74, pensionPct, employerPensionPct, year: 2027 });
+    const name = `${md} own ${pensionPct} % employer ${employerPensionPct} %`;
+    near(r.fradragBase, base, `${name} base`);
+    near(r.beskaeftigelsesfradrag, bf, `${name} beskæftigelsesfradrag`);
+    near(r.pensionsfradrag, pf, `${name} pensionsfradrag`);
+    near(r.net, net, `${name} net`);
+    near(r.pension + r.atp + r.totalTax + r.net, r.gross, `${name}: the employer's contribution is not part of gross`);
+  }
+  const capped = calculateTax({ grossAnnual: 1200000, kommunePct: 25.07, pensionPct: 15, year: 2026 });
+  near(capped.pensionsfradrag, 10536, '12 % of 87.800');
+});
 
-  const capped = calculateTax({ grossAnnual: 1200000, kommunePct: 25.07, pensionPct: 15, year: 2027 });
-  near(capped.pensionsfradrag, 10836, '12 % of 90.300'); // skat.dk: at most 10.836 kr. in 2027
-  near(capped.pensionsfradrag * 0.2507, 2716.59, 'tax saved');
-  near(calculateTax({ grossAnnual: 1200000, kommunePct: 25.07, pensionPct: 15, year: 2026 }).pensionsfradrag, 10536, '12 % of 87.800');
-  assert.equal(calculateTax({ grossAnnual: 480000, kommunePct: 24.52, year: 2027 }).pensionsfradrag, 0);
+test('no employer pension given counts as 0', () => {
+  const net = (employerPensionPct) => calculateTax({ grossAnnual: 480000, kommunePct: 24.52, employerPensionPct }).net;
+  for (const v of [undefined, null, '', -5]) assert.equal(net(v), net(0), String(v));
+  assert.equal(calculateTax({ grossAnnual: 480000, kommunePct: 24.52, includeAtp: false }).pensionsfradrag, 0);
 });
 
 test('zero and negative income give zeros, no NaN', () => {
@@ -87,7 +99,7 @@ test('every year has sources and a check date', () => {
 });
 
 test('EXCLUDED_RULES lists what is not modelled', () => {
-  assert.equal(EXCLUDED_RULES.length, 13);
+  assert.equal(EXCLUDED_RULES.length, 12);
   assert.ok(EXCLUDED_RULES.includes('befordringsfradrag'));
 });
 
@@ -96,7 +108,7 @@ const laesoe = { kommunePct: 26.3, kirkePct: 1.3, year: 2027 };
 
 test('marginal rate and net of a 1.000 kr. raise', () => {
   for (const [monthly, place, netM, marginal, raise] of [
-    [40000, aarhus, 26119, '39.1', 609],
+    [40000, aarhus, 26128, '39.1', 609],
     [65000, aarhus, null, '49.2', 508],
     [65000, laesoe, null, '50.2', 498], // skatteloft binds
     [90000, aarhus, null, '56.1', 439], // topskat
@@ -104,7 +116,7 @@ test('marginal rate and net of a 1.000 kr. raise', () => {
     const r = calculateTax({ ...place, grossAnnual: monthly * 12 });
     if (netM) {
       assert.equal(Math.round(r.net / 12), netM);
-      assert.equal(r.effectiveRate.toFixed(1), '34.5');
+      assert.equal(r.effectiveRate.toFixed(1), '34.4');
     }
     assert.equal(r.marginalRate.toFixed(1), marginal, `${monthly} ${place.kommunePct}`);
     assert.equal(Math.round(r.raise1000Net), raise, `${monthly} ${place.kommunePct}`);
@@ -121,7 +133,7 @@ test('income below personfradrag pays only AM-bidrag', () => {
 });
 
 // PSL § 9: personfradrag value that kommuneskat cannot use reduces bundskat. By hand, 2027, 25,07 %, no ATP:
-// credit 55.700 × 37,08 % = 20.653,56; tax before it 12,01 % × P + 25,07 % × (P − beskæftigelsesfradrag).
+// credit 55.700 × 37,08 % = 20.653,56; tax before it 12,01 % × P + 25,07 % × (P − the other fradrag).
 test('unused personfradrag value reduces bundskat', () => {
   const at = (grossAnnual) => calculateTax({ grossAnnual, kommunePct: 25.07, year: 2027, includeAtp: false });
   const low = at(66800); // 20.652,67 before the credit
@@ -133,7 +145,7 @@ test('unused personfradrag value reduces bundskat', () => {
   // Kirkeskat counts too, and the sum equals the § 9 formula across the whole range where the value is split.
   for (const year of [2026, 2027]) for (const kirkePct of [0, 0.74]) for (let g = 40000; g <= 90000; g += 500) {
     const x = calculateTax({ grossAnnual: g, kommunePct: 25.07, kirkePct, year }), R = RATES[year], l = (25.07 + kirkePct) / 100;
-    const want = Math.max(0, R.bundskat * x.personalIncome + l * (x.personalIncome - x.beskaeftigelsesfradrag) - R.personfradrag * (R.bundskat + l));
+    const want = Math.max(0, R.bundskat * x.personalIncome + l * (x.personalIncome - x.beskaeftigelsesfradrag - x.jobfradrag - x.pensionsfradrag) - R.personfradrag * (R.bundskat + l));
     near(x.bundskat + x.kommuneskat + x.kirkeskat, want, `${year} ${g} kirke ${kirkePct}`);
   }
 });
@@ -240,8 +252,8 @@ test('marginalSteps: float noise at an exact half-hundredth does not split a ste
   }
 });
 
-test('README example: 40.000 kr./md in Aarhus with kirkeskat, 2027, ATP on → 26.119 kr./md', () => {
+test('README example: 40.000 kr./md in Aarhus with kirkeskat, 2027, ATP on → 26.128 kr./md', () => {
   const { kommune, kirke } = getKommuneRates('Aarhus', 2027);
   const r = calculateTax({ grossAnnual: annualize(40000, 'm'), kommunePct: kommune, kirkePct: kirke, year: 2027 });
-  assert.equal(Math.round(r.net / 12), 26119);
+  assert.equal(Math.round(r.net / 12), 26128);
 });
